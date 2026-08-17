@@ -1,0 +1,997 @@
+<html style="margin:0;padding:0;">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script>
+(function(){
+  var s = document.createElement('style');
+  s.textContent = `
+    :root {
+      --bg: #0a0a12;
+      --card: rgba(20, 22, 35, 0.85);
+      --card-solid: rgba(20, 22, 35, 0.95);
+      --text: #e8ecf4;
+      --muted: #8b9ab8;
+      --accent: #00d4ff;
+      --accent-soft: rgba(0, 212, 255, 0.15);
+      --accent2: #6366f1;
+      --accent2-soft: rgba(99, 102, 241, 0.15);
+      --border: rgba(0, 212, 255, 0.2);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Fredoka', sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .bg-wrapper {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background-image: url('https://p16-flow-image-sign.ibyteimg.com/tos-mya-i-uo7y4d541q/4a5b648675fb48dbbb61c191c17c9b7d.png~tplv-0es2k971ck-image.image?rcl=2026081722072367CD6752FFC636FB87F1&rk3s=8e244e95&rrcfp=935dee89&x-expires=1787580444&x-signature=FJ9f7OWWD%2BN2LwKi4XiEpPlXuVI%3D');
+      background-size: cover; background-position: center; background-attachment: fixed;
+      z-index: -2;
+    }
+    .bg-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(135deg, rgba(5,8,20,0.92) 0%, rgba(10,12,25,0.88) 50%, rgba(8,10,22,0.94) 100%);
+      z-index: -1;
+    }
+    .tab-btn {
+      padding: 12px 18px; border-radius: 10px; font-weight: 500; font-size: 14px;
+      color: var(--muted); background: transparent; border: 1px solid transparent;
+      cursor: pointer; transition: all 0.25s ease; white-space: nowrap; min-height: 44px;
+    }
+    .tab-btn:hover { color: var(--accent); background: var(--accent-soft); }
+    .tab-btn.active {
+      color: var(--text); background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      box-shadow: 0 0 20px var(--accent-soft);
+    }
+    .tab-panel { display: none; animation: fadeIn 0.4s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .card {
+      background: var(--card); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+    .section-title {
+      font-size: 22px; font-weight: 700; color: var(--text);
+      margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+    }
+    .section-title::before {
+      content: ''; width: 4px; height: 24px;
+      background: linear-gradient(180deg, var(--accent), var(--accent2));
+      border-radius: 2px;
+    }
+    .sub-title {
+      font-size: 16px; font-weight: 600; color: var(--accent);
+      margin: 14px 0 8px 0;
+    }
+    .formula-box {
+      background: rgba(0,212,255,0.06); border: 1px solid rgba(0,212,255,0.2);
+      border-left: 3px solid var(--accent); border-radius: 8px;
+      padding: 14px 18px; margin: 10px 0; overflow-x: auto;
+    }
+    .problem-card {
+      background: var(--card-solid); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; margin: 12px 0;
+      cursor: pointer; transition: all 0.25s ease;
+    }
+    .problem-card:hover { border-color: var(--accent); box-shadow: 0 4px 20px rgba(0,212,255,0.15); }
+    .problem-card.revealed { border-color: var(--accent2); box-shadow: 0 4px 20px rgba(99,102,241,0.2); }
+    .solution {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.5s ease, padding 0.3s ease, margin 0.3s ease;
+      padding: 0 12px; margin: 0;
+    }
+    .solution.show {
+      max-height: 3000px; padding: 14px 12px 4px 12px;
+      margin-top: 12px; border-top: 1px dashed var(--border);
+    }
+    .step { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04); line-height: 1.7; }
+    .step:last-child { border-bottom: none; }
+    .step-label { color: var(--accent); font-weight: 600; margin-right: 6px; }
+    .final-answer {
+      background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.3);
+      border-radius: 8px; padding: 12px 16px; margin-top: 10px; font-weight: 600;
+    }
+    .hint { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 6px; }
+    .problem-number {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--accent-soft); color: var(--accent);
+      font-weight: 700; font-size: 14px; margin-right: 10px; flex-shrink: 0;
+    }
+    .tabs-container {
+      display: flex; gap: 6px; overflow-x: auto; padding: 8px 4px;
+      scrollbar-width: thin; scrollbar-color: var(--accent) transparent;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tabs-container::-webkit-scrollbar { height: 4px; }
+    .tabs-container::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+    .glow-text {
+      background: linear-gradient(100deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .def-box {
+      background: rgba(99,102,241,0.06); border: 1px solid rgba(99,102,241,0.2);
+      border-radius: 10px; padding: 14px 18px; margin: 10px 0;
+    }
+    .type-badge {
+      display: inline-block; padding: 4px 12px; border-radius: 20px;
+      font-size: 12px; font-weight: 600; background: var(--accent2-soft);
+      color: var(--text); border: 1px solid var(--accent2); margin-right: 8px;
+    }
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .compare-table th, .compare-table td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    .compare-table th { color: var(--accent); font-weight: 600; background: rgba(0,212,255,0.05); }
+    mjx-container { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+  `;
+  document.head.appendChild(s);
+})();
+</script>
+<div style="background-color:transparent;box-sizing:border-box;min-height:100vh;">
+  <div class="bg-wrapper"></div>
+  <div class="bg-overlay"></div>
+  
+  <div style="max-width:1100px;margin:0 auto;padding:24px 20px 60px 20px;">
+    
+    <div style="text-align:center;margin-bottom:28px;padding:20px;">
+      <h1 style="font-size:clamp(24px,5vw,42px);font-weight:700;margin-bottom:8px;line-height:1.2;">
+        <span class="glow-text">CALCULUS</span> — Limits & Continuity
+      </h1>
+      <p style="color:var(--muted);font-size:15px;">Sai Rangcapan - MATH34 Reviewer Php50.00</p>
+    </div>
+    
+    <div class="card" style="padding:10px;margin-bottom:24px;position:sticky;top:10px;z-index:10;">
+      <div class="tabs-container" id="tabsContainer">
+        <button class="tab-btn active" data-tab="1">Limits</button>
+        <button class="tab-btn" data-tab="2">Continuity</button>
+        <button class="tab-btn" data-tab="3">Limit Formulas</button>
+        <button class="tab-btn" data-tab="4">Continuity Formulas</button>
+        <button class="tab-btn" data-tab="5">Kalma Lang</button>
+        <button class="tab-btn" data-tab="6">Tigidig my Heart</button>
+        <button class="tab-btn" data-tab="7">Chillax</button>
+        <button class="tab-btn" data-tab="8">Shet my Brain!</button>
+        <button class="tab-btn" data-tab="9">Formula Summary</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: LIMITS -->
+    <div class="tab-panel active" id="tab1">
+      <div class="card" style="padding:28px;">
+        <h2 class="section-title">Limits — Definitions, Types & Formulas</h2>
+        
+        <h3 class="sub-title">Definition of a Limit</h3>
+        <div class="def-box">
+          <p style="margin:0;line-height:1.7;">The <strong>limit of a function \(f(x)\) as \(x\) approaches \(a\)</strong> is the value \(L\) that \(f(x)\) approaches as \(x\) gets arbitrarily close to \(a\) (from both sides), but not necessarily equal to \(a\).</p>
+          <div class="formula-box" style="margin-top:12px;text-align:center;font-size:18px;">
+            $$\lim_{x \to a} f(x) = L$$
+          </div>
+        </div>
+
+        <h3 class="sub-title">Types of Limits</h3>
+        <div style="margin:10px 0;"><span class="type-badge">One-Sided Limits</span></div>
+        <div class="def-box">
+          <p style="margin:0 0 10px 0;"><strong>Right-Hand Limit:</strong> As \(x\) approaches \(a\) from values <em>greater than</em> \(a\)</p>
+          <div class="formula-box" style="text-align:center;">$$\lim_{x \to a^+} f(x) = L$$</div>
+          <p style="margin:14px 0 10px 0;"><strong>Left-Hand Limit:</strong> As \(x\) approaches \(a\) from values <em>less than</em> \(a\)</p>
+          <div class="formula-box" style="text-align:center;">$$\lim_{x \to a^-} f(x) = L$$</div>
+        </div>
+
+        <div style="margin:16px 0 10px 0;"><span class="type-badge">Two-Sided Limit</span></div>
+        <div class="def-box">
+          <p style="margin:0;line-height:1.7;">A two-sided limit exists if and only if <strong>both one-sided limits exist and are equal</strong>:</p>
+          <div class="formula-box" style="margin-top:12px;text-align:center;">
+            $$\lim_{x \to a} f(x) = L \iff \lim_{x \to a^+} f(x) = \lim_{x \to a^-} f(x) = L$$
+          </div>
+        </div>
+
+        <div style="margin:16px 0 10px 0;"><span class="type-badge">Infinite Limits</span></div>
+        <div class="def-box">
+          <p style="margin:0;line-height:1.7;">When \(f(x)\) increases or decreases without bound as \(x \to a\):</p>
+          <div class="formula-box" style="margin-top:12px;text-align:center;">
+            $$\lim_{x \to a} f(x) = +\infty \quad \text{or} \quad \lim_{x \to a} f(x) = -\infty$$
+          </div>
+        </div>
+
+        <div style="margin:16px 0 10px 0;"><span class="type-badge">Limits at Infinity</span></div>
+        <div class="def-box">
+          <p style="margin:0;line-height:1.7;">When \(x\) increases or decreases without bound:</p>
+          <div class="formula-box" style="margin-top:12px;text-align:center;">
+            $$\lim_{x \to +\infty} f(x) = L \quad \text{or} \quad \lim_{x \to -\infty} f(x) = L$$
+          </div>
+        </div>
+
+        <h3 class="sub-title">Differences Between Types</h3>
+        <div style="overflow-x:auto;">
+          <table class="compare-table">
+            <thead><tr><th>Type</th><th>Notation</th><th>Meaning</th><th>Key Characteristic</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Two-Sided</strong></td><td>\(\lim_{x \to a} f(x)\)</td><td>Approach from both sides</td><td>LHL = RHL must hold</td></tr>
+              <tr><td><strong>Right-Hand</strong></td><td>\(\lim_{x \to a^+} f(x)\)</td><td>Approach from right (\(x > a\))</td><td>Only values greater than \(a\)</td></tr>
+              <tr><td><strong>Left-Hand</strong></td><td>\(\lim_{x \to a^-} f(x)\)</td><td>Approach from left (\(x < a\)</td><td>Only values less than \(a\)</td></tr>
+              <tr><td><strong>Infinite</strong></td><td>\(\lim_{x \to a} f(x) = \infty\)</td><td>Function grows without bound</td><td>Vertical asymptote at \(x = a\)</td></tr>
+              <tr><td><strong>Limit at \(\infty\)</strong></td><td>\(\lim_{x \to \infty} f(x)\)</td><td>Value approached as \(x \to \infty\)</td><td>Horizontal asymptote</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-title">Basic Limit Laws</h3>
+        <div class="formula-box">
+          <p><strong>Given \(\lim_{x \to a} f(x) = L\) and \(\lim_{x \to a} g(x) = M\):</strong></p>
+          <p style="margin-top:10px;">1. Constant: \(\lim_{x \to a} c = c\)</p>
+          <p>2. Identity: \(\lim_{x \to a} x = a\)</p>
+          <p>3. Sum: \(\lim_{x \to a} [f(x) + g(x)] = L + M\)</p>
+          <p>4. Difference: \(\lim_{x \to a} [f(x) - g(x)] = L - M\)</p>
+          <p>5. Product: \(\lim_{x \to a} [f(x) \cdot g(x)] = L \cdot M\)</p>
+          <p>6. Constant Multiple: \(\lim_{x \to a} [c \cdot f(x)] = c \cdot L\)</p>
+          <p>7. Quotient: \(\lim_{x \to a} \frac{f(x)}{g(x)} = \frac{L}{M}\), if \(M \neq 0\)</p>
+          <p>8. Power: \(\lim_{x \to a} [f(x)]^n = L^n\)</p>
+          <p>9. Root: \(\lim_{x \to a} \sqrt[n]{f(x)} = \sqrt[n]{L}\)</p>
+          <p>10. Composition: \(\lim_{x \to a} f(g(x)) = f(M)\) if \(f\) continuous at \(M\)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: CONTINUITY -->
+    <div class="tab-panel" id="tab2">
+      <div class="card" style="padding:28px;">
+        <h2 class="section-title">Continuity — Definitions, Types & Formulas</h2>
+        
+        <h3 class="sub-title">Definition of Continuity at a Point</h3>
+        <div class="def-box">
+          <p style="margin:0;line-height:1.7;">A function \(f\) is <strong>continuous at \(a\)</strong> if three conditions hold:</p>
+          <div style="margin-top:14px;">
+            <p style="margin:6px 0;"><strong>1.</strong> \(f(a)\) is defined</p>
+            <p style="margin:6px 0;"><strong>2.</strong> \(\lim_{x \to a} f(x)\) exists</p>
+            <p style="margin:6px 0;"><strong>3.</strong> \(\lim_{x \to a} f(x) = f(a)\)</p>
+          </div>
+          <div class="formula-box" style="margin-top:14px;text-align:center;font-size:18px;">
+            $$\lim_{x \to a} f(x) = f(a)$$
+          </div>
+        </div>
+
+        <h3 class="sub-title">Types of Discontinuities</h3>
+        <div style="overflow-x:auto;">
+          <table class="compare-table">
+            <thead><tr><th>Type</th><th>Cause</th><th>Characteristic</th><th>Fixable?</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Removable</strong></td><td>Limit exists but ≠ \(f(a)\)</td><td>Hole in graph</td><td><span style="color:#00d4ff;">Yes</span></td></tr>
+              <tr><td><strong>Jump</strong></td><td>LHL ≠ RHL (both finite)</td><td>Function "jumps"</td><td><span style="color:#dc2626;">No</span></td></tr>
+              <tr><td><strong>Infinite</strong></td><td>Limit is ±∞</td><td>Vertical asymptote</td><td><span style="color:#dc2626;">No</span></td></tr>
+              <tr><td><strong>Oscillating</strong></td><td>Oscillates as \(x \to a\)</td><td>Limit DNE</td><td><span style="color:#dc2626;">No</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-title">Important Theorems</h3>
+        <div class="def-box">
+          <p style="margin:0 0 8px 0;font-weight:600;color:var(--accent);">Intermediate Value Theorem (IVT)</p>
+          <p style="margin:0;line-height:1.7;">If \(f\) is continuous on \([a, b]\) and \(N\) is between \(f(a)\) and \(f(b)\), then \(\exists c \in (a, b)\) such that \(f(c) = N\).</p>
+        </div>
+        <div class="def-box">
+          <p style="margin:0 0 8px 0;font-weight:600;color:var(--accent2);">Extreme Value Theorem</p>
+          <p style="margin:0;line-height:1.7;">If \(f\) is continuous on closed \([a, b]\), then \(f\) attains both an absolute maximum and minimum on \([a, b]\).</p>
+        </div>
+        <div class="def-box">
+          <p style="margin:0 0 8px 0;font-weight:600;color:var(--accent);">Continuity of Composition</p>
+          <p style="margin:0;line-height:1.7;">If \(g\) is continuous at \(a\) and \(f\) is continuous at \(g(a)\), then:</p>
+          <div class="formula-box" style="margin-top:10px;text-align:center;">
+            $$\lim_{x \to a} f(g(x)) = f\left(\lim_{x \to a} g(x)\right) = f(g(a))$$
+          </div>
+        </div>
+
+        <h3 class="sub-title">Continuous Functions</h3>
+        <div class="formula-box">
+          <p><strong>Polynomials:</strong> Continuous everywhere on \(\mathbb{R}\)</p>
+          <p><strong>Rational Functions:</strong> Continuous on their domain</p>
+          <p><strong>Trigonometric:</strong> \(\sin x, \cos x\) continuous everywhere</p>
+          <p><strong>Exponential:</strong> \(e^x, a^x\) continuous everywhere</p>
+          <p><strong>Logarithmic:</strong> \(\ln x\) continuous on \((0, \infty)\)</p>
+          <p><strong>Root Functions:</strong> \(\sqrt[n]{x}\) continuous on domain</p>
+          <p><strong>Absolute Value:</strong> \(|x|\) continuous everywhere</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: LIMIT FORMULAS -->
+    <div class="tab-panel" id="tab3">
+      <div class="card" style="padding:28px;">
+        <h2 class="section-title">All Limit Formulas & Usage Examples</h2>
+        
+        <h3 class="sub-title">A. Standard Limits</h3>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent);">1. Constant:</p>
+          $$\lim_{x \to a} c = c \quad \text{Use: always substitute}$$
+          <p style="margin-top:6px;color:var(--muted);font-size:13px;">Example: \(\lim_{x \to 5} 7 = 7\)</p>
+        </div>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent);">2. Identity:</p>
+          $$\lim_{x \to a} x = a$$
+          <p style="margin-top:6px;color:var(--muted);font-size:13px;">Example: \(\lim_{x \to -3} x = -3\) (works for negative too)</p>
+        </div>
+
+        <h3 class="sub-title">B. Trigonometric Limits</h3>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent2);">3. Sine Limit (Fundamental):</p>
+          $$\lim_{\theta \to 0} \frac{\sin \theta}{\theta} = 1$$
+          <p style="margin-top:6px;color:var(--muted);font-size:13px;">Use when \(\frac{\sin(\text{small})}{\text{same small}} \to 0\). Works for negative θ.</p>
+          <p style="margin-top:6px;">Example: \(\lim_{x \to 0} \frac{\sin 3x}{x} = 3 \cdot \lim_{x \to 0} \frac{\sin 3x}{3x} = 3\)</p>
+        </div>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent2);">4. Cosine Limits:</p>
+          $$\lim_{\theta \to 0} \frac{1 - \cos \theta}{\theta} = 0, \quad \lim_{\theta \to 0} \frac{1 - \cos \theta}{\theta^2} = \frac{1}{2}$$
+        </div>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent2);">5. Tangent Limit:</p>
+          $$\lim_{\theta \to 0} \frac{\tan \theta}{\theta} = 1$$
+        </div>
+
+        <h3 class="sub-title">C. Exponential & Logarithmic</h3>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent);">6. Definition of \(e\):</p>
+          $$\lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^n = e, \quad \lim_{x \to 0} (1 + x)^{1/x} = e$$
+          <p style="margin-top:6px;color:var(--muted);font-size:13px;">Use for \(1^\infty\) forms. Example: \(\lim_{x \to \infty} \left(1 + \frac{2}{x}\right)^x = e^2\)</p>
+        </div>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent);">7. Exponential:</p>
+          $$\lim_{x \to 0} \frac{e^x - 1}{x} = 1, \quad \lim_{x \to 0} \frac{a^x - 1}{x} = \ln a$$
+          <p style="margin-top:6px;color:var(--muted);font-size:13px;">Works for negative x approaching 0.</p>
+        </div>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent);">8. Logarithmic:</p>
+          $$\lim_{x \to 0} \frac{\ln(1 + x)}{x} = 1$$
+        </div>
+
+        <h3 class="sub-title">D. Limits at Infinity</h3>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent2);">9. Leading Coefficient Rule:</p>
+          <p>For \(f(x) = \frac{a_n x^n + \cdots}{b_m x^m + \cdots}\):</p>
+          <p>• If \(n = m\): limit = \(\frac{a_n}{b_m}\)</p>
+          <p>• If \(n < m\): limit = \(0\)</p>
+          <p>• If \(n > m\): limit = \(\pm\infty\)</p>
+          <p style="margin-top:6px;color:var(--muted);font-size:13px;">For negative infinity: check sign of odd-powered leading terms.</p>
+        </div>
+
+        <h3 class="sub-title">E. Techniques for Indeterminate Forms</h3>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent);">10. L'Hôpital's Rule (\(\frac{0}{0}\) or \(\frac{\infty}{\infty}\)):</p>
+          $$\lim_{x \to a} \frac{f(x)}{g(x)} = \lim_{x \to a} \frac{f'(x)}{g'(x)}$$
+        </div>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent);">11. Factoring (\(\frac{0}{0}\)):</p>
+          <p style="color:var(--muted);font-size:13px;">Factor numerator/denominator, cancel, substitute.</p>
+          <p>Example: \(\lim_{x \to 2} \frac{x^2 - 4}{x - 2} = \lim_{x \to 2} (x+2) = 4\)</p>
+        </div>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent);">12. Rationalizing:</p>
+          <p style="color:var(--muted);font-size:13px;">Multiply by conjugate when square roots appear.</p>
+          <p>Example: \(\lim_{x \to 0} \frac{\sqrt{x+1}-1}{x} = \lim_{x \to 0} \frac{1}{\sqrt{x+1}+1} = \frac{1}{2}\)</p>
+        </div>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent);">13. Common Denominator (\(\infty - \infty\)):</p>
+          <p style="color:var(--muted);font-size:13px;">Combine fractions into single fraction first.</p>
+        </div>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent);">14. Squeeze Theorem:</p>
+          <p style="color:var(--muted);font-size:13px;">If \(g(x) \leq f(x) \leq h(x)\) and \(\lim g = \lim h = L\), then \(\lim f = L\).</p>
+          <p>Example: \(\lim_{x \to 0} x^2 \sin(1/x) = 0\) since \(-x^2 \leq x^2 \sin(1/x) \leq x^2\)</p>
+        </div>
+
+        <h3 class="sub-title">F. Indeterminate Forms Guide</h3>
+        <div style="overflow-x:auto;">
+          <table class="compare-table">
+            <thead><tr><th>Form</th><th>What to do</th><th>Technique</th></tr></thead>
+            <tbody>
+              <tr><td><strong>\(\frac{0}{0}\)</strong></td><td>Factor, rationalize, L'Hôpital</td><td>Cancel or differentiate</td></tr>
+              <tr><td><strong>\(\frac{\infty}{\infty}\)</strong></td><td>Divide by highest power, L'Hôpital</td><td>Leading coeff rule</td></tr>
+              <tr><td><strong>\(\infty - \infty\)</strong></td><td>Combine fractions</td><td>Common denominator</td></tr>
+              <tr><td><strong>\(0 \cdot \infty\)</strong></td><td>Rewrite as fraction</td><td>\(f \cdot g = f / (1/g)\)</td></tr>
+              <tr><td><strong>\(1^\infty\)</strong></td><td>Use \(e\) definition</td><td>\(e^{\lim g(f-1)}\)</td></tr>
+              <tr><td><strong>\(0^0, \infty^0\)</strong></td><td>Take natural log</td><td>\(e^{\lim g \ln f}\)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: CONTINUITY FORMULAS -->
+    <div class="tab-panel" id="tab4">
+      <div class="card" style="padding:28px;">
+        <h2 class="section-title">All Continuity Formulas & Usage Examples</h2>
+        
+        <h3 class="sub-title">A. Continuity Definitions</h3>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent);">1. Continuity at a Point:</p>
+          $$\lim_{x \to a} f(x) = f(a)$$
+          <p style="margin-top:6px;color:var(--muted);font-size:13px;">Three conditions: (1) \(f(a)\) defined, (2) limit exists, (3) limit = \(f(a)\)</p>
+        </div>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent);">2. Right-Continuity:</p>
+          $$\lim_{x \to a^+} f(x) = f(a)$$
+          <p style="margin-top:6px;color:var(--muted);font-size:13px;">Use for endpoints of closed intervals or piecewise boundaries from the right.</p>
+        </div>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent);">3. Left-Continuity:</p>
+          $$\lim_{x \to a^-} f(x) = f(a)$$
+        </div>
+
+        <h3 class="sub-title">B. Continuity of Combinations</h3>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent2);">4. Algebra of Continuous Functions:</p>
+          <p>If \(f, g\) continuous at \(a\), then \(f \pm g\), \(f \cdot g\), \(c \cdot f\), and \(f/g\) (if \(g(a) \neq 0\)) are continuous at \(a\).</p>
+        </div>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent2);">5. Continuity of Composition:</p>
+          $$\lim_{x \to a} f(g(x)) = f(g(a))$$
+          <p style="margin-top:6px;color:var(--muted);font-size:13px;">If \(g\) continuous at \(a\) and \(f\) continuous at \(g(a)\).</p>
+          <p style="margin-top:6px;">Example: \(\lim_{x \to \pi} \sin(x^2) = \sin(\pi^2)\)</p>
+        </div>
+
+        <h3 class="sub-title">C. Key Theorems</h3>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent);">6. Intermediate Value Theorem:</p>
+          <p>Continuous on \([a,b]\), \(N\) between \(f(a)\) and \(f(b)\) ⇒ \(\exists c \in (a,b)\) with \(f(c) = N\).</p>
+          <p style="margin-top:6px;color:var(--muted);font-size:13px;">Use to prove roots exist or function takes a value.</p>
+        </div>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent);">7. Extreme Value Theorem:</p>
+          <p>Continuous on closed \([a,b]\) ⇒ attains absolute max and min.</p>
+        </div>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent);">8. Bolzano's Theorem (Root):</p>
+          <p>Continuous on \([a,b]\), \(f(a) \cdot f(b) < 0\) ⇒ \(\exists c \in (a,b)\) with \(f(c) = 0\).</p>
+        </div>
+
+        <h3 class="sub-title">D. Advanced Continuity</h3>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent2);">9. Uniform Continuity:</p>
+          <p>\(\forall \varepsilon > 0, \exists \delta > 0\) such that \(|x - y| < \delta \implies |f(x) - f(y)| < \varepsilon\)</p>
+          <p style="margin-top:6px;color:var(--muted);font-size:13px;">δ depends only on ε, NOT on the point x.</p>
+        </div>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent2);">10. Heine-Cantor Theorem:</p>
+          <p>Continuous on closed bounded interval ⇒ uniformly continuous.</p>
+        </div>
+        <div class="formula-box">
+          <p style="font-weight:600;color:var(--accent2);">11. Lipschitz Continuity:</p>
+          <p>\(\exists K \geq 0\) such that \(|f(x) - f(y)| \leq K \cdot |x - y|\) for all \(x, y\).</p>
+          <p style="margin-top:6px;color:var(--muted);font-size:13px;">Lipschitz ⇒ uniformly continuous ⇒ continuous.</p>
+        </div>
+
+        <h3 class="sub-title">E. Discontinuity Classification</h3>
+        <div style="overflow-x:auto;">
+          <table class="compare-table">
+            <thead><tr><th>Type</th><th>Condition</th><th>How to Check</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Removable</strong></td><td>Limit exists but ≠ \(f(a)\)</td><td>Compute limit; compare to \(f(a)\)</td></tr>
+              <tr><td><strong>Jump</strong></td><td>LHL ≠ RHL (both finite)</td><td>Compute both one-sided limits</td></tr>
+              <tr><td><strong>Infinite</strong></td><td>At least one side → ±∞</td><td>Check denominator zeros</td></tr>
+              <tr><td><strong>Oscillating</strong></td><td>Limit DNE due to oscillation</td><td>Check periodic behavior</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: KALMA LANG -->
+    <div class="tab-panel" id="tab5">
+      <div class="card" style="padding:28px;">
+        <h2 class="section-title">Kalma Lang — 10 Difficult Limit Problems</h2>
+        <div id="problems-limits-difficult"></div>
+      </div>
+    </div>
+
+    <!-- TAB 6: TIGIDIG MY HEART -->
+    <div class="tab-panel" id="tab6">
+      <div class="card" style="padding:28px;">
+        <h2 class="section-title">Tigidig my Heart — 10 Challenge Limit Problems</h2>
+        <div id="problems-limits-challenge"></div>
+      </div>
+    </div>
+
+    <!-- TAB 7: CHILLAX -->
+    <div class="tab-panel" id="tab7">
+      <div class="card" style="padding:28px;">
+        <h2 class="section-title">Chillax — 10 Difficult Continuity Problems</h2>
+        <div id="problems-continuity-difficult"></div>
+      </div>
+    </div>
+
+    <!-- TAB 8: SHET MY BRAIN -->
+    <div class="tab-panel" id="tab8">
+      <div class="card" style="padding:28px;">
+        <h2 class="section-title">Shet my Brain! — 10 Challenge Continuity Problems</h2>
+        <div id="problems-continuity-challenge"></div>
+      </div>
+    </div>
+
+    <!-- TAB 9: FORMULA SUMMARY -->
+    <div class="tab-panel" id="tab9">
+      <div class="card" style="padding:28px;">
+        <h2 class="section-title">Formula Summary — All Limits & Continuity</h2>
+        
+        <h3 class="sub-title">I. Basic Limit Laws</h3>
+        <div class="formula-box">
+          <p>\(\lim_{x \to a} c = c\) &nbsp;&nbsp;<span style="color:var(--muted);font-size:13px;">Constant</span></p>
+          <p>\(\lim_{x \to a} x = a\) &nbsp;&nbsp;<span style="color:var(--muted);font-size:13px;">Identity</span></p>
+          <p>\(\lim_{x \to a} [f \pm g] = \lim f \pm \lim g\) &nbsp;&nbsp;<span style="color:var(--muted);font-size:13px;">Sum/Diff</span></p>
+          <p>\(\lim_{x \to a} [f \cdot g] = (\lim f)(\lim g)\) &nbsp;&nbsp;<span style="color:var(--muted);font-size:13px;">Product</span></p>
+          <p>\(\lim_{x \to a} \frac{f}{g} = \frac{\lim f}{\lim g}\) if \(\lim g \neq 0\) &nbsp;&nbsp;<span style="color:var(--muted);font-size:13px;">Quotient</span></p>
+          <p>\(\lim_{x \to a} f^n = (\lim f)^n\) &nbsp;&nbsp;<span style="color:var(--muted);font-size:13px;">Power</span></p>
+        </div>
+
+        <h3 class="sub-title">II. Trigonometric Limits</h3>
+        <div class="formula-box">
+          <p>\(\lim_{\theta \to 0} \frac{\sin \theta}{\theta} = 1\)</p>
+          <p>\(\lim_{\theta \to 0} \frac{\tan \theta}{\theta} = 1\)</p>
+          <p>\(\lim_{\theta \to 0} \frac{1 - \cos \theta}{\theta^2} = \frac{1}{2}\)</p>
+        </div>
+
+        <h3 class="sub-title">III. Exponential & Logarithmic</h3>
+        <div class="formula-box">
+          <p>\(\lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^n = e\)</p>
+          <p>\(\lim_{x \to 0} (1 + x)^{1/x} = e\)</p>
+          <p>\(\lim_{x \to \infty} \left(1 + \frac{k}{x}\right)^x = e^k\)</p>
+          <p>\(\lim_{x \to 0} \frac{e^x - 1}{x} = 1\)</p>
+          <p>\(\lim_{x \to 0} \frac{\ln(1 + x)}{x} = 1\)</p>
+        </div>
+
+        <h3 class="sub-title">IV. Limits at Infinity</h3>
+        <div class="formula-box">
+          <p>For \(\frac{a_n x^n + \cdots}{b_m x^m + \cdots}\):</p>
+          <p>• \(n = m\): limit = \(\frac{a_n}{b_m}\) &nbsp; • \(n < m\): limit = \(0\) &nbsp; • \(n > m\): limit = \(\pm\infty\)</p>
+        </div>
+
+        <h3 class="sub-title">V. L'Hôpital's Rule</h3>
+        <div class="formula-box">
+          <p style="text-align:center;">For \(\frac{0}{0}\) or \(\frac{\infty}{\infty}\): \(\displaystyle \lim_{x \to a} \frac{f(x)}{g(x)} = \lim_{x \to a} \frac{f'(x)}{g'(x)}\)</p>
+        </div>
+
+        <h3 class="sub-title">VI. Continuity Definitions</h3>
+        <div class="formula-box">
+          <p><strong>At a point:</strong> \(\lim_{x \to a} f(x) = f(a)\) (3 conditions)</p>
+          <p><strong>Right-continuous:</strong> \(\lim_{x \to a^+} f(x) = f(a)\)</p>
+          <p><strong>Left-continuous:</strong> \(\lim_{x \to a^-} f(x) = f(a)\)</p>
+          <p><strong>Composition:</strong> \(\lim_{x \to a} f(g(x)) = f(g(a))\)</p>
+        </div>
+
+        <h3 class="sub-title">VII. Key Theorems</h3>
+        <div class="formula-box">
+          <p><strong>IVT:</strong> Continuous on \([a,b]\), \(N\) between \(f(a), f(b)\) ⇒ \(\exists c\) with \(f(c) = N\)</p>
+          <p><strong>EVT:</strong> Continuous on closed \([a,b]\) ⇒ attains absolute max and min</p>
+          <p><strong>Squeeze:</strong> \(g \leq f \leq h\) near \(a\), \(\lim g = \lim h = L\) ⇒ \(\lim f = L\)</p>
+          <p><strong>Heine-Cantor:</strong> Continuous on closed bounded ⇒ uniformly continuous</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function() {
+  // Tab switching
+  var tabs = document.querySelectorAll('.tab-btn');
+  var panels = document.querySelectorAll('.tab-panel');
+  
+  tabs.forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      var target = this.getAttribute('data-tab');
+      tabs.forEach(function(t) { t.classList.remove('active'); });
+      panels.forEach(function(p) { p.classList.remove('active'); });
+      this.classList.add('active');
+      document.getElementById('tab' + target).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // Problem data
+  var limitDifficult = [
+    { q: "Find \\(\\displaystyle \\lim_{x \\to 0} \\frac{\\sin 3x \\cdot \\tan 2x}{x^2}\\)",
+      steps: ["Rewrite: \\(\\displaystyle \\frac{\\sin 3x}{x} \\cdot \\frac{\\tan 2x}{x}\\)",
+              "= \\(\\displaystyle 3 \\cdot \\frac{\\sin 3x}{3x} \\cdot 2 \\cdot \\frac{\\tan 2x}{2x}\\)",
+              "As \\(x \\to 0\\): \\(\\frac{\\sin 3x}{3x} \\to 1\\) and \\(\\frac{\\tan 2x}{2x} \\to 1\\)",
+              "Answer: \\(3 \\times 2 \\times 1 \\times 1 = 6\\)"],
+      ans: "6" },
+    { q: "Find \\(\\displaystyle \\lim_{x \\to 0} \\frac{e^{x^2} - \\cos x}{x^2}\\)",
+      steps: ["Direct substitution gives \\(\\frac{0}{0}\\). Use L'Hôpital.",
+              "1st application: \\(\\displaystyle \\lim_{x \\to 0} \\frac{2x e^{x^2} + \\sin x}{2x} = \\frac{0}{0}\\)",
+              "2nd application: \\(\\displaystyle \\lim_{x \\to 0} \\frac{2e^{x^2} + 4x^2 e^{x^2} + \\cos x}{2}\\)",
+              "Substitute \\(x=0\\): \\(\\displaystyle \\frac{2 + 0 + 1}{2} = \\frac{3}{2}\\)"],
+      ans: "\\(\\frac{3}{2}\\)" },
+    { q: "Find \\(\\displaystyle \\lim_{x \\to \\infty} \\left(\\frac{x + 2}{x - 1}\\right)^{2x + 3}\\)",
+      steps: ["Form \\(1^\\infty\\). Rewrite: \\(\\displaystyle \\left(1 + \\frac{3}{x - 1}\\right)^{2x+3}\\)",
+              "Let \\(t = x-1\\): \\(\\displaystyle \\left(1 + \\frac{3}{t}\\right)^{2t+5} = \\left[\\left(1 + \\frac{3}{t}\\right)^{t/3}\\right]^{6} \\cdot \\left(1 + \\frac{3}{t}\\right)^5\\)",
+              "As \\(t \\to \\infty\\): base → \\(e\\), second factor → \\(1\\)",
+              "Answer: \\(e^6\\)"],
+      ans: "\\(e^6\\)" },
+    { q: "Find \\(\\displaystyle \\lim_{x \\to 0} \\frac{\\sqrt{1 + x} - \\sqrt{1 - x}}{x}\\)",
+      steps: ["Rationalize: multiply by \\(\\sqrt{1+x} + \\sqrt{1-x}\\)",
+              "Numerator: \\((1+x) - (1-x) = 2x\\)",
+              "\\(\\displaystyle = \\lim_{x \\to 0} \\frac{2x}{x(\\sqrt{1+x} + \\sqrt{1-x})} = \\lim_{x \\to 0} \\frac{2}{\\sqrt{1+x} + \\sqrt{1-x}}\\)",
+              "Substitute \\(x=0\\): \\(\\displaystyle \\frac{2}{1+1} = 1\\)"],
+      ans: "1" },
+    { q: "Find \\(\\displaystyle \\lim_{x \\to 0} \\frac{\\ln(1 + \\sin x)}{x}\\)",
+      steps: ["Write as \\(\\displaystyle \\frac{\\ln(1 + \\sin x)}{\\sin x} \\cdot \\frac{\\sin x}{x}\\)",
+              "As \\(x \\to 0\\), \\(\\sin x \\to 0\\), so \\(\\frac{\\ln(1 + \\sin x)}{\\sin x} \\to 1\\)",
+              "And \\(\\frac{\\sin x}{x} \\to 1\\)",
+              "Product: \\(1 \\times 1 = 1\\)"],
+      ans: "1" },
+    { q: "Find \\(\\displaystyle \\lim_{x \\to \\frac{\\pi}{2}} \\frac{\\ln(\\sin x)}{(\\pi - 2x)^2}\\)",
+      steps: ["Let \\(t = \\frac{\\pi}{2} - x\\). Then \\(\\sin x = \\cos t\\), \\(\\pi - 2x = 2t\\)",
+              "\\(\\displaystyle = \\lim_{t \\to 0} \\frac{\\ln(\\cos t)}{4t^2} = \\frac{0}{0}\\)",
+              "L'Hôpital: \\(\\displaystyle \\lim_{t \\to 0} \\frac{-\\tan t}{8t} = -\\frac{1}{8} \\cdot \\lim_{t \\to 0} \\frac{\\tan t}{t}\\)",
+              "= \\(-\\frac{1}{8} \\times 1 = -\\frac{1}{8}\\)"],
+      ans: "\\(-\\frac{1}{8}\\)" },
+    { q: "Find \\(\\displaystyle \\lim_{x \\to 0} \\frac{\\tan x - \\sin x}{x^3}\\)",
+      steps: ["Rewrite: \\(\\displaystyle \\frac{\\sin x(1 - \\cos x)}{x^3 \\cos x}\\)",
+              "Split: \\(\\displaystyle \\frac{\\sin x}{x} \\cdot \\frac{1 - \\cos x}{x^2} \\cdot \\frac{1}{\\cos x}\\)",
+              "As \\(x \\to 0\\): \\(1 \\times \\frac{1}{2} \\times 1\\)",
+              "Answer: \\(\\frac{1}{2}\\)"],
+      ans: "\\(\\frac{1}{2}\\)" },
+    { q: "Find \\(\\displaystyle \\lim_{x \\to \\infty} x(\\sqrt{x^2 + 1} - x)\\)",
+      steps: ["Rationalize: multiply/divide by \\(\\sqrt{x^2+1} + x\\)",
+              "Numerator: \\(x \\cdot [(x^2+1) - x^2] = x\\)",
+              "\\(\\displaystyle = \\lim_{x \\to \\infty} \\frac{x}{\\sqrt{x^2+1} + x} = \\lim_{x \\to \\infty} \\frac{1}{\\sqrt{1 + 1/x^2} + 1}\\)",
+              "= \\(\\displaystyle \\frac{1}{1 + 1} = \\frac{1}{2}\\)"],
+      ans: "\\(\\frac{1}{2}\\)" },
+    { q: "Find \\(\\displaystyle \\lim_{x \\to 0} \\left(\\frac{1}{x} - \\frac{1}{e^x - 1}\\right)\\)",
+      steps: ["Combine: \\(\\displaystyle \\frac{e^x - 1 - x}{x(e^x - 1)} = \\frac{0}{0}\\)",
+              "L'Hôpital 1: \\(\\displaystyle \\frac{e^x - 1}{e^x - 1 + x e^x} = \\frac{0}{0}\\)",
+              "L'Hôpital 2: \\(\\displaystyle \\frac{e^x}{2e^x + x e^x}\\)",
+              "Substitute \\(x=0\\): \\(\\displaystyle \\frac{1}{2 + 0} = \\frac{1}{2}\\)"],
+      ans: "\\(\\frac{1}{2}\\)" },
+    { q: "Find \\(\\displaystyle \\lim_{x \to 0} (\\cos x)^{1/x^2}\\)",
+      steps: ["Form \\(1^\\infty\\). Let \\(L = \\lim (\\cos x)^{1/x^2}\\)",
+              "\\(\\displaystyle \\ln L = \\lim_{x \\to 0} \\frac{\\ln(\\cos x)}{x^2} = \\frac{0}{0}\\)",
+              "L'Hôpital: \\(\\displaystyle \\lim_{x \\to 0} \\frac{-\\tan x}{2x} = -\\frac{1}{2}\\)",
+              "Therefore \\(L = e^{-1/2}\\)"],
+      ans: "\\(e^{-1/2}\\)" }
+  ];
+
+  var limitChallenge = [
+    { q: "Find \\(\\displaystyle \\lim_{x \\to 0} \\frac{\\sin(\\tan x) - \\tan(\\sin x)}{x^7}\\)",
+      steps: ["Use Taylor series up to \\(x^7\\):",
+              "\\(\\sin(\\tan x) = x + \\frac{x^3}{6} - \\frac{x^5}{40} - \\frac{55x^7}{1008} + O(x^9)\\)",
+              "\\(\\tan(\\sin x) = x + \\frac{x^3}{6} - \\frac{x^5}{40} - \\frac{107x^7}{5040} + O(x^9)\\)",
+              "Subtract: \\(\\displaystyle \\left(-\\frac{55}{1008} + \\frac{107}{5040}\\right)x^7 = -\\frac{168}{5040}x^7 = -\\frac{1}{30}x^7\\)",
+              "Divide by \\(x^7\\): limit = \\(-\\frac{1}{30}\\)"],
+      ans: "\\(-\\frac{1}{30}\\)" },
+    { q: "Find \\(\\displaystyle \\lim_{n \\to \\infty} n^2 \\left( \\sqrt[n]{a} - \\sqrt[n+1]{a} \\right)\\) where \\(a > 0\\)",
+      steps: ["Let \\(t = 1/n\\). Expression = \\(\\displaystyle \\frac{1}{t^2}(e^{t \\ln a} - e^{t \\ln a/(1+t)})\\)",
+              "Factor \\(e^{t \\ln a/(1+t)}\\): \\(\\displaystyle \\frac{1}{t^2} e^{t \\ln a/(1+t)} (e^{t^2 \\ln a/(1+t)} - 1)\\)",
+              "As \\(t \\to 0\\): \\(e^{t \\ln a/(1+t)} \\to 1\\), and \\(e^{t^2 \\ln a/(1+t)} - 1 \\sim t^2 \\ln a\\)",
+              "Limit = \\(\\ln a\\)"],
+      ans: "\\(\\ln a\\)" },
+    { q: "Find \\(\\displaystyle \\lim_{x \\to 0} \\frac{(1+x)^{1/x} - e + \\frac{ex}{2}}{x^2}\\)",
+      steps: ["\\((1+x)^{1/x} = e^{\\frac{1}{x}\\ln(1+x)} = e^{1 - x/2 + x^2/3 - x^3/4 + \\cdots}\\)",
+              "= \\(e \\cdot e^{-x/2 + x^2/3 - x^3/4 + \\cdots}\\)",
+              "= \\(e \\cdot [1 + (-x/2 + x^2/3) + \\frac{1}{2}(-x/2)^2 + \\cdots]\\)",
+              "= \\(e - \\frac{ex}{2} + \\frac{11e}{24}x^2 + O(x^3)\\)",
+              "Thus \\((1+x)^{1/x} - e + ex/2 = \\frac{11e}{24}x^2 + O(x^3)\\)",
+              "Divide by \\(x^2\\): limit = \\(\\frac{11e}{24}\\)"],
+      ans: "\\(\\frac{11e}{24}\\)" },
+    { q: "Find \\(\\displaystyle \\lim_{x \\to 0} \\frac{e^x \\sin x - x(1+x)}{x^3}\\)",
+      steps: ["Taylor: \\(e^x = 1 + x + x^2/2 + x^3/6 + O(x^4)\\)",
+              "\\(\\sin x = x - x^3/6 + O(x^5)\\)",
+              "Product: \\(e^x \\sin x = (1+x+x^2/2+x^3/6)(x-x^3/6)\\)",
+              "= \\(x + x^2 + (1/2 - 1/6)x^3 + O(x^4) = x + x^2 + x^3/3 + O(x^4)\\)",
+              "Subtract \\(x(1+x) = x+x^2\\): \\(x^3/3 + O(x^4)\\)",
+              "Divide by \\(x^3\\): limit = \\(1/3\\)"],
+      ans: "\\(\\frac{1}{3}\\)" },
+    { q: "Find \\(\\displaystyle \\lim_{x \\to 0} \\frac{\\sinh x - \\sin x}{x(\\cosh x - \\cos x)}\\)",
+      steps: ["\\(\\sinh x = x + x^3/6 + x^5/120 + \\cdots\\)",
+              "\\(\\sin x = x - x^3/6 + x^5/120 + \\cdots\\)",
+              "\\(\\sinh x - \\sin x = x^3/3 + O(x^7)\\)",
+              "\\(\\cosh x = 1 + x^2/2 + x^4/24 + \\cdots\\)",
+              "\\(\\cos x = 1 - x^2/2 + x^4/24 + \\cdots\\)",
+              "\\(\\cosh x - \\cos x = x^2 + O(x^6)\\)",
+              "Denominator \\(x(\\cosh x - \\cos x) = x^3 + O(x^7)\\)",
+              "Ratio → \\(1/3\\)"],
+      ans: "\\(\\frac{1}{3}\\)" },
+    { q: "Find \\(\\displaystyle \\lim_{x \\to 0} \\frac{\\arcsin x - \\arctan x}{x^3}\\)",
+      steps: ["Taylor: \\(\\arcsin x = x + x^3/6 + 3x^5/40 + O(x^7)\\)",
+              "\\(\\arctan x = x - x^3/3 + x^5/5 + O(x^7)\\)",
+              "Subtract: \\((x^3/6) - (-x^3/3) + O(x^5) = x^3/6 + x^3/3 = x^3/2\\)",
+              "Divide by \\(x^3\\): limit = \\(1/2\\)"],
+      ans: "\\(\\frac{1}{2}\\)" },
+    { q: "Find \\(\\displaystyle \\lim_{x \\to 0} \\left( \\frac{1}{\\sin^2 x} - \\frac{1}{x^2} \\right)\\)",
+      steps: ["Combine: \\(\\displaystyle \\frac{x^2 - \\sin^2 x}{x^2 \\sin^2 x}\\)",
+              "Numerator: \\((x - \\sin x)(x + \\sin x) \\sim (x^3/6)(2x) = x^4/3\\)",
+              "Denominator: \\(x^2 \\sin^2 x \\sim x^2 \\cdot x^2 = x^4\\)",
+              "Limit = \\(\\frac{1/3}{1} = \\frac{1}{3}\\)"],
+      ans: "\\(\\frac{1}{3}\\)" },
+    { q: "Find \\(\\displaystyle \\lim_{n \\to \\infty} \\left( \\cos \\frac{x}{n} \\right)^{n^2}\\)",
+      steps: ["Let \\(L = \\lim (\\cos(x/n))^{n^2}\\). Form \\(1^\\infty\\).",
+              "\\(\\displaystyle \\ln L = \\lim_{n \\to \\infty} n^2 \\ln(\\cos(x/n))\\)",
+              "Let \\(t = 1/n\\): \\(\\displaystyle \\ln L = \\lim_{t \\to 0} \\frac{\\ln(\\cos(tx))}{t^2} = \\frac{0}{0}\\)",
+              "L'Hôpital: \\(\\displaystyle \\lim_{t \\to 0} \\frac{-x \\tan(tx)}{2t} = -\\frac{x^2}{2}\\)",
+              "Thus \\(L = e^{-x^2/2}\\)"],
+      ans: "\\(e^{-x^2/2}\\)" },
+    { q: "Find \\(\\displaystyle \\lim_{x \\to 0} \\frac{\\tan^{-1} x - \\sin^{-1} x}{x^3}\\)",
+      steps: ["Taylor: \\(\\tan^{-1} x = x - x^3/3 + x^5/5 - O(x^7)\\)",
+              "\\(\\sin^{-1} x = x + x^3/6 + 3x^5/40 + O(x^7)\\)",
+              "Subtract: \\((-x^3/3 - x^3/6) + O(x^5) = -x^3/2 + O(x^5)\\)",
+              "Divide by \\(x^3\\): limit = \\(-1/2\\)"],
+      ans: "\\(-\\frac{1}{2}\\)" },
+    { q: "Find \\(\\displaystyle \\lim_{x \\to \\infty} x^2 \\left( e^{1/x} - e^{1/(x+1)} \\right)\\)",
+      steps: ["Factor: \\(x^2 e^{1/(x+1)} (e^{1/x - 1/(x+1)} - 1)\\)",
+              "Simplify exponent: \\(1/x - 1/(x+1) = 1/(x(x+1))\\)",
+              "As \\(x \\to \\infty\\): \\(e^{1/(x+1)} \\to 1\\), and \\(e^{1/(x(x+1))} - 1 \\sim 1/(x(x+1))\\)",
+              "So expression ~ \\(x^2 \\cdot 1 \\cdot 1/(x(x+1)) = x/(x+1) \\to 1\\)"],
+      ans: "1" }
+  ];
+
+  var continuityDifficult = [
+    { q: "Find \\(k\\) making \\(f\\) continuous everywhere: \\(f(x) = \\begin{cases} \\dfrac{x^2 - 4}{x - 2} & x < 2 \\\\ kx - 3 & x \\geq 2 \\end{cases}\\)",
+      steps: ["At \\(x=2\\): \\(f(2) = 2k - 3\\)",
+              "LHL: \\(\\lim_{x \\to 2^-} \\frac{(x-2)(x+2)}{x-2} = \\lim_{x \\to 2^-} (x+2) = 4\\)",
+              "RHL: \\(\\lim_{x \\to 2^+} (kx - 3) = 2k - 3\\)",
+              "For continuity: LHL = RHL = \\(f(2)\\), so \\(4 = 2k - 3\\)",
+              "Solving: \\(2k = 7 \\implies k = 7/2\\)"],
+      ans: "\\(k = \\frac{7}{2}\\)" },
+    { q: "Find and classify all discontinuities of \\(f(x) = \\dfrac{x}{\\sin x}\\)",
+      steps: ["Undefined when \\(\\sin x = 0\\), i.e., \\(x = n\\pi, n \\in \\mathbb{Z}\\)",
+              "At \\(x = 0\\): \\(\\lim_{x \\to 0} \\frac{x}{\\sin x} = 1\\). Limit exists → <strong>removable</strong>.",
+              "At \\(x = n\\pi, n \\neq 0\\): numerator → \\(n\\pi \\neq 0\\), denominator → 0",
+              "Function → ±∞ → <strong>infinite discontinuity</strong> (vertical asymptote)."],
+      ans: "Removable at \\(x=0\\); infinite at \\(x = n\\pi, n = \\pm1, \\pm2, \\ldots\\)" },
+    { q: "Is \\(f(x) = \\begin{cases} x \\sin \\frac{1}{x} & x \\neq 0 \\\\ 0 & x = 0 \\end{cases}\\) continuous at \\(x=0\\)?",
+      steps: ["Note \\(|\\sin(1/x)| \\leq 1\\) for all \\(x \\neq 0\\)",
+              "Thus \\(|x \\sin(1/x)| \\leq |x|\\), giving \\(-|x| \\leq x \\sin(1/x) \\leq |x|\\)",
+              "Since \\(\\lim_{x \\to 0} (-|x|) = \\lim_{x \\to 0} |x| = 0\\)",
+              "By Squeeze Theorem: \\(\\lim_{x \\to 0} x \\sin(1/x) = 0 = f(0)\\)",
+              "Therefore \\(f\\) IS continuous at \\(x = 0\\)."],
+      ans: "Yes, continuous at \\(x=0\\) (by Squeeze Theorem)" },
+    { q: "Find \\(a, b\\) making \\(f\\) continuous: \\(f(x) = \\begin{cases} ax + b & x < 1 \\\\ x^2 & 1 \\leq x < 2 \\\\ 2bx - a & x \\geq 2 \\end{cases}\\)",
+      steps: ["At \\(x=1\\): \\(f(1) = 1\\). LHL = \\(a + b\\), RHL = \\(1\\). So \\(a + b = 1\\). (Eq 1)",
+              "At \\(x=2\\): \\(f(2) = 4b - a\\). LHL = \\(4\\), RHL = \\(4b - a\\). So \\(4 = 4b - a\\). (Eq 2)",
+              "Solve: Eq1 + Eq2: \\(5b = 5 \\implies b = 1\\)",
+              "Then \\(a = 1 - b = 0\\).",
+              "Verify: \\(a=0, b=1\\). Eq2: \\(-0 + 4(1) = 4\\). ✓"],
+      ans: "\\(a = 0, b = 1\\)" },
+    { q: "Use IVT to show \\(x^3 - 3x + 1 = 0\\) has three real roots.",
+      steps: ["Let \\(f(x) = x^3 - 3x + 1\\). Polynomial, continuous everywhere.",
+              "\\(f(-2) = -1 < 0\\), \\(f(-1) = 3 > 0\\) → root in \\((-2, -1)\\)",
+              "\\(f(0) = 1 > 0\\), \\(f(1) = -1 < 0\\) → root in \\((0, 1)\\)",
+              "\\(f(1) = -1 < 0\\), \\(f(2) = 3 > 0\\) → root in \\((1, 2)\\)",
+              "Three distinct roots by IVT."],
+      ans: "Three roots in \\((-2,-1)\\), \\((0,1)\\), \\((1,2)\\)" },
+    { q: "Where is \\(f(x) = \\dfrac{1}{\\sqrt{x^2 - 4}}\\) continuous?",
+      steps: ["Domain requires \\(x^2 - 4 > 0\\) (denominator ≠ 0, radicand > 0)",
+              "\\(x^2 > 4 \\implies |x| > 2\\)",
+              "Domain = \\((-\\infty, -2) \\cup (2, \\infty)\\)",
+              "On this domain, \\(x^2 - 4\\) is polynomial (continuous),",
+              "√ is continuous for positive inputs, reciprocal continuous for non-zero.",
+              "Therefore \\(f\\) is continuous on \\((-\\infty, -2) \\cup (2, \\infty)\\)."],
+      ans: "Continuous on \\((-\\infty, -2) \\cup (2, \\infty)\\)" },
+    { q: "Find \\(k\\) for continuity at \\(x=0\\): \\(f(x) = \\begin{cases} \\dfrac{1 - \\cos 4x}{x^2} & x < 0 \\\\ k & x = 0 \\\\ \\dfrac{\\sqrt{x}}{\\sqrt{16 + \\sqrt{x}} - 4} & x > 0 \\end{cases}\\)",
+      steps: ["LHL: \\(\\lim_{x \\to 0^-} \\frac{1 - \\cos 4x}{x^2} = \\lim_{x \\to 0^-} 16 \\cdot \\frac{1 - \\cos 4x}{(4x)^2} = 16 \\cdot \\frac{1}{2} = 8\\)",
+              "RHL: rationalize denominator of \\(\\frac{\\sqrt{x}}{\\sqrt{16+\\sqrt{x}} - 4}\\)",
+              "Multiply by conjugate: \\(\\frac{\\sqrt{x}(\\sqrt{16+\\sqrt{x}} + 4)}{(16+\\sqrt{x}) - 16} = \\frac{\\sqrt{x}(\\sqrt{16+\\sqrt{x}} + 4)}{\\sqrt{x}}\\)",
+              "= \\(\\sqrt{16 + \\sqrt{x}} + 4 \\to \\sqrt{16} + 4 = 8\\) as \\(x \\to 0^+\\)",
+              "For continuity: \\(k = \\text{LHL} = \\text{RHL} = 8\\)"],
+      ans: "\\(k = 8\\)" },
+    { q: "Prove \\(f(x) = |x|\\) is continuous everywhere.",
+      steps: ["For \\(x > 0\\): \\(f(x) = x\\), polynomial → continuous.",
+              "For \\(x < 0\\): \\(f(x) = -x\\), polynomial → continuous.",
+              "At \\(x = 0\\): \\(f(0) = 0\\)",
+              "LHL: \\(\\lim_{x \\to 0^-} |x| = \\lim_{x \\to 0^-} (-x) = 0\\)",
+              "RHL: \\(\\lim_{x \\to 0^+} |x| = \\lim_{x \\to 0^+} x = 0\\)",
+              "Since LHL = RHL = \\(f(0) = 0\\), continuous at \\(x=0\\).",
+              "Therefore \\(|x|\\) is continuous on all \\(\\mathbb{R}\\)."],
+      ans: "\\(|x|\\) is continuous on \\(\\mathbb{R}\\)" },
+    { q: "Find removable discontinuities of \\(f(x) = \\dfrac{x^2 - 1}{x^2 + x - 2}\\)",
+      steps: ["Factor: \\(f(x) = \\dfrac{(x-1)(x+1)}{(x-1)(x+2)}\\)",
+              "Undefined at \\(x = 1\\) and \\(x = -2\\)",
+              "At \\(x = 1\\): \\(\\lim_{x \\to 1} \\frac{(x-1)(x+1)}{(x-1)(x+2)} = \\lim_{x \\to 1} \\frac{x+1}{x+2} = \\frac{2}{3}\\)",
+              "Limit exists → <strong>removable</strong> discontinuity at \\(x = 1\\)",
+              "At \\(x = -2\\): numerator → \\((-3)(-1) = 3 \\neq 0\\), denominator → 0",
+              "Limit is ±∞ → <strong>infinite</strong> discontinuity, NOT removable."],
+      ans: "Removable at \\(x = 1\\); infinite at \\(x = -2\\)" },
+    { q: "Show \\(f(x) = \\begin{cases} \\dfrac{\\sin x}{x} & x \\neq 0 \\\\ 1 & x = 0 \\end{cases}\\) is continuous at \\(x=0\\).",
+      steps: ["Check three conditions for continuity at \\(x = 0\\):",
+              "1. \\(f(0) = 1\\) is defined. ✓",
+              "2. \\(\\lim_{x \\to 0} f(x) = \\lim_{x \to 0} \\frac{\\sin x}{x} = 1\\). Limit exists. ✓",
+              "3. \\(\\lim_{x \to 0} f(x) = 1 = f(0)\\). ✓",
+              "All three conditions satisfied. Therefore \\(f\\) is continuous at \\(x = 0\\)."],
+      ans: "Continuous at \\(x = 0\\) (all three conditions hold)" }
+  ];
+
+  var continuityChallenge = [
+    { q: "Find \\(a, b, c\\) making \\(f\\) differentiable (hence continuous) everywhere: \\(f(x) = \\begin{cases} ax^2 + bx + c & x < 0 \\\\ \\sin x & x \\geq 0 \\end{cases}\\)",
+      steps: ["Continuity at \\(x=0\\): LHL = \\(c\\), RHL = \\(\\sin 0 = 0\\), \\(f(0) = 0\\). So \\(c = 0\\).",
+              "Differentiability at \\(x=0\\): left derivative = \\(\\lim_{h \\to 0^-} \\frac{a(-h)^2 + b(-h)}{-h} = \\lim_{h \\to 0^-} (-ah + b) = b\\)",
+              "Right derivative = \\(\\lim_{h \\to 0^+} \\frac{\\sin h - 0}{h} = 1\\)",
+              "For differentiability: \\(b = 1\\).",
+              "\\(a\\) can be any real number (it doesn't affect continuity or derivative at 0).",
+              "For simplest: \\(a = 0, b = 1, c = 0\\)."],
+      ans: "\\(c = 0, b = 1, a \\in \\mathbb{R}\\) (simplest: \\(a=0, b=1, c=0\\))" },
+    { q: "Determine continuity of \\(f(x) = \\begin{cases} 1 & x \\in \\mathbb{Q} \\\\ 0 & x \\notin \\mathbb{Q} \\end{cases}\\) (Dirichlet function).",
+      steps: ["Take any real number \\(a\\).",
+              "Between any two reals, there are both rational and irrational numbers (density).",
+              "Consider sequence \\(q_n \\to a\\) where each \\(q_n \\in \\mathbb{Q}\\): \\(f(q_n) = 1 \\to 1\\)",
+              "Consider sequence \\(r_n \\to a\\) where each \\(r_n \\notin \\mathbb{Q}\\): \\(f(r_n) = 0 \\to 0\\)",
+              "Since we get two different limits, \\(\\lim_{x \\to a} f(x)\\) does not exist.",
+              "Therefore \\(f\\) is <strong>discontinuous at every point</strong> in \\(\\mathbb{R}\\)."],
+      ans: "Discontinuous at every real number" },
+    { q: "Find \\(a\\) such that \\(f(x) = \\begin{cases} x^a \\sin(1/x) & x > 0 \\\\ 0 & x = 0 \\end{cases}\\) is continuous at \\(0\\).",
+      steps: ["Need \\(\\lim_{x \\to 0^+} x^a \\sin(1/x) = 0 = f(0)\\).",
+              "Case \\(a > 0\\): \\(|x^a \\sin(1/x)| \\leq |x|^a \\to 0\\) as \\(x \\to 0^+\\).",
+              "By Squeeze Theorem: limit = 0. Continuous.",
+              "Case \\(a = 0\\): \\(f(x) = \\sin(1/x)\\) for \\(x > 0\\). Limit DNE (oscillates). Discontinuous.",
+              "Case \\(a < 0\\): \\(x^a = 1/x^{|a|} \\to \\infty\\), oscillates with growing amplitude. Limit DNE.",
+              "Therefore \\(f\\) is continuous at \\(0\\) if and only if \\(a > 0\\)."],
+      ans: "Continuous at \\(0\\) iff \\(a > 0\\)" },
+    { q: "If \\(f: [0,1] \\to [0,1]\\) is continuous, show \\(\\exists c \\in [0,1]\\) with \\(f(c) = c\\) (fixed point).",
+      steps: ["Define \\(g(x) = f(x) - x\\). Since \\(f\\) and \\(x\\) are continuous, \\(g\\) is continuous on \\([0,1]\\).",
+              "\\(g(0) = f(0) - 0 = f(0) \\geq 0\\) (since codomain is \\([0,1]\\))",
+              "\\(g(1) = f(1) - 1 \\leq 0\\) (since \\(f(1) \\leq 1\\))",
+              "If \\(g(0) = 0\\), then \\(f(0) = 0\\), so \\(c = 0\\). Done.",
+              "If \\(g(1) = 0\\), then \\(f(1) = 1\\), so \\(c = 1\\). Done.",
+              "Otherwise \\(g(0) > 0\\) and \\(g(1) < 0\\). By IVT, \\(\\exists c \\in (0,1)\\) with \\(g(c) = 0\\), i.e., \\(f(c) = c\\)."],
+      ans: "Fixed point exists by IVT applied to \\(g(x) = f(x) - x\\)" },
+    { q: "Find points of discontinuity for \\(f(x) = \\lfloor x \\rfloor\\) (greatest integer / floor function).",
+      steps: ["\\(\\lfloor x \\rfloor = n\\) when \\(n \\leq x < n+1\\), for integer \\(n\\).",
+              "On each open interval \\((n, n+1)\\), \\(f(x) = n\\) (constant) → continuous.",
+              "At each integer \\(x = n\\):",
+              "  LHL: \\(\\lim_{x \\to n^-} \\lfloor x \\rfloor = n - 1\\)",
+              "  RHL: \\(\\lim_{x \\to n^+} \\lfloor x \\rfloor = n\\)",
+              "  \\(f(n) = n\\)",
+              "Since LHL ≠ RHL, <strong>jump discontinuity</strong> at each integer.",
+              "RHL = \\(f(n)\\), so right-continuous but not left-continuous at integers."],
+      ans: "Jump discontinuities at all integers; right-continuous only" },
+    { q: "If \\(f\\) is continuous on \\([0,2]\\) and \\(f(0) = f(2)\\), prove \\(\\exists c \\in [0,1]\\) with \\(f(c) = f(c+1)\\).",
+      steps: ["Define \\(g(x) = f(x) - f(x+1)\\) on \\([0,1]\\). Since \\(f\\) is continuous on \\([0,2]\\), \\(g\\) is continuous on \\([0,1]\\).",
+              "\\(g(0) = f(0) - f(1)\\)",
+              "\\(g(1) = f(1) - f(2) = f(1) - f(0) = -g(0)\\)",
+              "If \\(g(0) = 0\\), then \\(f(0) = f(1)\\), so \\(c = 0\\) works.",
+              "If \\(g(0) \\neq 0\\), then \\(g(0)\\) and \\(g(1)\\) have opposite signs.",
+              "By IVT, \\(\\exists c \\in (0,1)\\) with \\(g(c) = 0\\), i.e., \\(f(c) = f(c+1)\\)."],
+      ans: "Such \\(c\\) exists by IVT on \\(g(x) = f(x) - f(x+1)\\)" },
+    { q: "Find \\(k\\) for continuity of \\(f(x) = \\begin{cases} \\dfrac{\\ln(1 + kx)}{x} & x \\neq 0 \\\\ 3 & x = 0 \\end{cases}\\) at \\(x=0\\).",
+      steps: ["Need \\(\\lim_{x \\to 0} \\frac{\\ln(1 + kx)}{x} = f(0) = 3\\).",
+              "Rewrite: \\(\\lim_{x \\to 0} k \\cdot \\frac{\\ln(1 + kx)}{kx}\\)",
+              "As \\(x \\to 0\\), \\(kx \\to 0\\), so \\(\\frac{\\ln(1 + kx)}{kx} \\to 1\\).",
+              "Thus the limit = \\(k \\cdot 1 = k\\).",
+              "For continuity: \\(k = 3\\)."],
+      ans: "\\(k = 3\\)" },
+    { q: "Determine continuity of \\(f(x) = \\begin{cases} \\dfrac{e^{1/x} - 1}{e^{1/x} + 1} & x \\neq 0 \\\\ 0 & x = 0 \\end{cases}\\) at \\(x=0\\).",
+      steps: ["Compute one-sided limits as \\(x \\to 0\\):",
+              "RHL (\\(x \\to 0^+\\)): \\(1/x \\to +\\infty\\), so \\(e^{1/x} \\to +\\infty\\).",
+              "  \\(\\frac{e^{1/x} - 1}{e^{1/x} + 1} = \\frac{1 - e^{-1/x}}{1 + e^{-1/x}} \\to \\frac{1 - 0}{1 + 0} = 1\\)",
+              "LHL (\\(x \\to 0^-\\)): \\(1/x \\to -\\infty\\), so \\(e^{1/x} \\to 0\\).",
+              "  \\(\\frac{e^{1/x} - 1}{e^{1/x} + 1} \\to \\frac{0 - 1}{0 + 1} = -1\\)",
+              "Since LHL = \\(-1\\) ≠ RHL = \\(1\\), the two-sided limit does not exist.",
+              "Therefore \\(f\\) is <strong>discontinuous</strong> at \\(x = 0\\) (jump discontinuity)."],
+      ans: "Discontinuous at \\(x=0\\) (jump: LHL=-1, RHL=1)" },
+    { q: "Find \\(a, b\\) for continuity: \\(f(x) = \\begin{cases} \\dfrac{\\sin ax}{bx} & x < 0 \\\\ 2 & x = 0 \\\\ ax + b & x > 0 \\end{cases}\\)",
+      steps: ["LHL: \\(\\lim_{x \\to 0^-} \\frac{\\sin ax}{bx} = \\frac{a}{b} \\cdot \\lim_{x \\to 0^-} \\frac{\\sin ax}{ax} = \\frac{a}{b}\\)",
+              "RHL: \\(\\lim_{x \\to 0^+} (ax + b) = b\\)",
+              "\\(f(0) = 2\\)",
+              "For continuity: LHL = RHL = \\(f(0) = 2\\)",
+              "So: \\(\\frac{a}{b} = 2\\) and \\(b = 2\\)",
+              "Thus \\(b = 2\\), and \\(a = 2b = 4\\)."],
+      ans: "\\(a = 4, b = 2\\)" },
+    { q: "Prove that a continuous function on a closed bounded interval is bounded.",
+      steps: ["Let \\(f\\) be continuous on \\([a, b]\\). Suppose for contradiction \\(f\\) is unbounded.",
+              "Then for each \\(n \\in \\mathbb{N}\\), \\(\\exists x_n \\in [a, b]\\) with \\(|f(x_n)| > n\\).",
+              "By Bolzano-Weierstrass, the bounded sequence \\((x_n)\\) has a convergent subsequence \\((x_{n_k}) \\to c \\in [a, b]\\).",
+              "Since \\(f\\) is continuous at \\(c\\): \\(f(x_{n_k}) \\to f(c)\\).",
+              "But \\(|f(x_{n_k})| > n_k \\to \\infty\\), contradicting convergence to \\(f(c)\\).",
+              "Therefore \\(f\\) must be bounded on \\([a, b]\\)."],
+      ans: "Proven by contradiction using Bolzano-Weierstrass + continuity" }
+  ];
+
+  // Render problems with double-tap reveal
+  function renderProblems(containerId, problems) {
+    var container = document.getElementById(containerId);
+    if (!container) return;
+    
+    problems.forEach(function(p, idx) {
+      var card = document.createElement('div');
+      card.className = 'problem-card';
+      
+      var header = document.createElement('div');
+      header.style.display = 'flex';
+      header.style.alignItems = 'flex-start';
+      
+      var num = document.createElement('span');
+      num.className = 'problem-number';
+      num.textContent = idx + 1;
+      
+      var qDiv = document.createElement('div');
+      qDiv.style.flex = '1';
+      qDiv.innerHTML = '<strong>Problem:</strong><br><span style="font-size:16px;">' + p.q + '</span>';
+      
+      header.appendChild(num);
+      header.appendChild(qDiv);
+      
+      var hint = document.createElement('p');
+      hint.className = 'hint';
+      hint.textContent = 'Answer?';
+      
+      var solution = document.createElement('div');
+      solution.className = 'solution';
+      
+      var solTitle = document.createElement('p');
+      solTitle.style.fontWeight = '600';
+      solTitle.style.color = 'var(--accent2)';
+      solTitle.style.marginBottom = '8px';
+      solTitle.textContent = 'Complete Solution:';
+      solution.appendChild(solTitle);
+      
+      p.steps.forEach(function(step, sIdx) {
+        var stepDiv = document.createElement('div');
+        stepDiv.className = 'step';
+        stepDiv.innerHTML = '<span class="step-label">Step ' + (sIdx + 1) + ':</span>' + step;
+        solution.appendChild(stepDiv);
+      });
+      
+      var finalAns = document.createElement('div');
+      finalAns.className = 'final-answer';
+      finalAns.innerHTML = '<span style="color:var(--accent2);">Final Answer:</span> ' + p.ans;
+      solution.appendChild(finalAns);
+      
+      card.appendChild(header);
+      card.appendChild(hint);
+      card.appendChild(solution);
+      
+      // Double-click / double-tap handler
+      card.addEventListener('dblclick', function(e) {
+        e.preventDefault();
+        toggleSolution(card, solution);
+      });
+      
+      // Touch double-tap
+      var lastTap = 0;
+      card.addEventListener('touchend', function(e) {
+        var currentTime = new Date().getTime();
+        var tapLength = currentTime - lastTap;
+        if (tapLength < 300 && tapLength > 0) {
+          e.preventDefault();
+          toggleSolution(card, solution);
+        }
+        lastTap = currentTime;
+      });
+      
+      container.appendChild(card);
+    });
+  }
+
+  function toggleSolution(card, solution) {
+    solution.classList.toggle('show');
+    card.classList.toggle('revealed');
+    var hint = card.querySelector('.hint');
+    if (solution.classList.contains('show')) {
+      hint.textContent = 'Double-tap to hide solution';
+      // Re-typeset math in solution if MathJax is available
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([solution]).catch(function(){});
+      }
+    } else {
+      hint.textContent = 'Mahirap ba?';
+    }
+  }
+
+  // Render all problem sets
+  renderProblems('problems-limits-difficult', limitDifficult);
+  renderProblems('problems-limits-challenge', limitChallenge);
+  renderProblems('problems-continuity-difficult', continuityDifficult);
+  renderProblems('problems-continuity-challenge', continuityChallenge);
+
+  // Initial MathJax typeset
+  if (window.MathJax && window.MathJax.typesetPromise) {
+    window.MathJax.typesetPromise().catch(function(){});
+  }
+})();
+</script>
+</html>
